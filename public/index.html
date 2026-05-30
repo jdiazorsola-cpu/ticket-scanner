@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Escanea tickets de compra, extrae datos automáticamente con IA y guárdalos en Airtable.">
+  <title>Ticket Scanner — Extracción inteligente de tickets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ─── Partículas de fondo ─── -->
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle particle--1"></div>
+    <div class="particle particle--2"></div>
+    <div class="particle particle--3"></div>
+    <div class="particle particle--4"></div>
+    <div class="particle particle--5"></div>
+  </div>
+
+  <!-- ─── Contenedor principal ─── -->
+  <main class="app" id="app">
+
+    <!-- Header -->
+    <header class="app__header">
+      <div class="app__logo">
+        <div class="app__logo-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="2" width="24" height="28" rx="3" stroke="currentColor" stroke-width="2"/>
+            <line x1="9" y1="9" x2="23" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="9" y1="14" x2="20" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+            <line x1="9" y1="18" x2="23" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+            <line x1="9" y1="22" x2="17" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="7" fill="url(#grad)" stroke="none"/>
+            <path d="M21.5 24L23.5 26L27 22" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad" x1="17" y1="17" x2="31" y2="31">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app__title">Ticket Scanner</h1>
+          <p class="app__subtitle">Extracción inteligente con IA</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ─── Stepper ─── -->
+    <nav class="stepper" aria-label="Pasos del proceso">
+      <div class="stepper__step stepper__step--active" id="step-indicator-1">
+        <div class="stepper__number">1</div>
+        <span class="stepper__label">Subir ticket</span>
+      </div>
+      <div class="stepper__connector"></div>
+      <div class="stepper__step" id="step-indicator-2">
+        <div class="stepper__number">2</div>
+        <span class="stepper__label">Revisar datos</span>
+      </div>
+      <div class="stepper__connector"></div>
+      <div class="stepper__step" id="step-indicator-3">
+        <div class="stepper__number">3</div>
+        <span class="stepper__label">Guardar</span>
+      </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PASO 1: Upload -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="card step-panel step-panel--active" id="step-upload">
+      <div class="card__header">
+        <h2 class="card__title">Sube tu ticket de compra</h2>
+        <p class="card__description">Arrastra una imagen o PDF del ticket, o haz clic para seleccionar</p>
+      </div>
+
+      <form id="upload-form" enctype="multipart/form-data">
+        <!-- Drop Zone -->
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Zona de arrastre para subir archivo">
+          <input
+            type="file"
+            id="file-input"
+            name="ticket"
+            accept=".jpg,.jpeg,.png,.webp,.pdf"
+            hidden
+          >
+          <div class="dropzone__content" id="dropzone-content">
+            <div class="dropzone__icon">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 30L24 20L34 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="24 20V40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M38 32C40.2091 32 42 30.2091 42 28C42 24.6863 39.3137 22 36 22C35.8706 22 35.7422 22.0038 35.6149 22.0113C34.4435 17.5606 30.3912 14 25.5 14C19.701 14 15 18.701 15 24.5C15 24.6712 15.0042 24.8414 15.0125 25.0105C11.1351 25.2306 8 28.506 8 32.4444C8 34.4139 9.58608 36 11.5556 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="dropzone__text">Arrastra tu ticket aquí</p>
+            <p class="dropzone__hint">o <span class="dropzone__link">selecciona un archivo</span></p>
+            <p class="dropzone__formats">JPG, PNG, WEBP o PDF — Máx. 10 MB</p>
+          </div>
+
+          <!-- Preview (hidden by default) -->
+          <div class="dropzone__preview" id="dropzone-preview" hidden>
+            <img id="preview-image" class="dropzone__preview-img" alt="Vista previa del ticket">
+            <div class="dropzone__preview-pdf" id="preview-pdf" hidden>
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="4" width="24" height="32" rx="2" stroke="currentColor" stroke-width="2"/>
+                <text x="20" y="24" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">PDF</text>
+              </svg>
+            </div>
+            <div class="dropzone__preview-info">
+              <span class="dropzone__preview-name" id="preview-name"></span>
+              <button type="button" class="dropzone__preview-remove" id="remove-file" aria-label="Quitar archivo">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Quitar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Process Button -->
+        <button type="submit" class="btn btn--primary btn--full" id="btn-process" disabled>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="btn__icon">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 6V10L13 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span id="btn-process-text">Procesar ticket</span>
+          <div class="btn__spinner" id="btn-process-spinner" hidden>
+            <div class="spinner"></div>
+          </div>
+        </button>
+      </form>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PASO 2: Resultados -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="card step-panel" id="step-results" hidden>
+      <div class="card__header">
+        <h2 class="card__title">Datos extraídos</h2>
+        <p class="card__description">Revisa y corrige los datos antes de guardar</p>
+      </div>
+
+      <form id="results-form">
+        <!-- Campo: Nombre comercio -->
+        <div class="field" id="field-nombre">
+          <label class="field__label" for="input-nombre">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="field__icon">
+              <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M2 6H14" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            Nombre del comercio
+          </label>
+          <input
+            type="text"
+            id="input-nombre"
+            name="nombre_comercio"
+            class="field__input"
+            placeholder="Ej: Supermercados Día"
+            required
+          >
+          <span class="field__badge field__badge--warning" id="badge-nombre" hidden>
+            ⚠️ No detectado — completar manualmente
+          </span>
+        </div>
+
+        <!-- Campo: Fecha -->
+        <div class="field" id="field-fecha">
+          <label class="field__label" for="input-fecha">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="field__icon">
+              <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M2 7H14" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M5 1V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M11 1V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            Fecha
+          </label>
+          <input
+            type="date"
+            id="input-fecha"
+            name="fecha"
+            class="field__input"
+            required
+          >
+          <span class="field__badge field__badge--warning" id="badge-fecha" hidden>
+            ⚠️ No detectado — completar manualmente
+          </span>
+        </div>
+
+        <!-- Campo: Importe total -->
+        <div class="field" id="field-importe">
+          <label class="field__label" for="input-importe">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="field__icon">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M8 4V12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M10 6.5C10 5.67 9.1 5 8 5C6.9 5 6 5.67 6 6.5S6.9 8 8 8C9.1 8 10 8.67 10 9.5S9.1 11 8 11C6.9 11 6 10.33 6 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            Importe total
+          </label>
+          <div class="field__input-group">
+            <span class="field__prefix">€</span>
+            <input
+              type="number"
+              id="input-importe"
+              name="importe_total"
+              class="field__input field__input--with-prefix"
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+              required
+            >
+          </div>
+          <span class="field__badge field__badge--warning" id="badge-importe" hidden>
+            ⚠️ No detectado — completar manualmente
+          </span>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions">
+          <button type="button" class="btn btn--ghost" id="btn-back">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" class="btn__icon">
+              <path d="M11 4L6 9L11 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Volver
+          </button>
+          <button type="submit" class="btn btn--success" id="btn-save">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" class="btn__icon">
+              <path d="M4 9L7.5 12.5L14 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="btn-save-text">Confirmar y guardar</span>
+            <div class="btn__spinner" id="btn-save-spinner" hidden>
+              <div class="spinner spinner--white"></div>
+            </div>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PASO 3: Confirmación -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="card step-panel" id="step-success" hidden>
+      <div class="success-content">
+        <div class="success-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="url(#successGrad)" stroke-width="3"/>
+            <path d="M20 32L28 40L44 24" stroke="url(#successGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="successGrad" x1="4" y1="4" x2="60" y2="60">
+                <stop stop-color="#10b981"/>
+                <stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h2 class="success-title">¡Ticket guardado!</h2>
+        <p class="success-description">El registro se ha insertado correctamente en Airtable.</p>
+        <p class="success-record-id" id="success-record-id"></p>
+        <button type="button" class="btn btn--primary" id="btn-new">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" class="btn__icon">
+            <path d="M9 4V14M4 9H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Escanear otro ticket
+        </button>
+      </div>
+    </section>
+
+    <!-- ─── Toast de errores ─── -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

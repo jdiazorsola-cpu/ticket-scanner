@@ -1,0 +1,20 @@
+{
+  "name": "ticket-scanner",
+  "version": "1.0.0",
+  "description": "Extrae datos de tickets de compra usando Gemini Vision y los guarda en Airtable",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["ocr", "gemini", "airtable", "ticket", "scanner"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.0",
+    "airtable": "^0.12.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
